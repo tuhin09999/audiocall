@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google OAuth Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .container {
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        button {
+            background-color: #4285F4;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+        }
+        button:hover {
+            background-color: #3367D6;
+        }
+        .google-icon {
+            margin-right: 10px;
+        }
+        pre {
+            background-color: #f1f1f1;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Google OAuth Test</h1>
+        <p>This page will help test your Google OAuth configuration without needing to run the Node.js server.</p>
+        
+        <h2>Your Google OAuth Configuration:</h2>
+        <pre>
+Client ID: 877371912517-bd9605amlfsmhrjfl2eem4t0m0cj2efg.apps.googleusercontent.com
+Redirect URI: http://localhost:5000/api/auth/google/callback
+Scope: https://www.googleapis.com/auth/drive.file
+        </pre>
+        
+        <h2>Test Google OAuth:</h2>
+        <p>Click the button below to test the Google OAuth flow:</p>
+        
+        <button id="oauth-button">
+            <svg class="google-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12.545 10.239v3.821h5.445c-.712 2.315-2.647 3.972-5.445 3.972-3.332 0-6.033-2.701-6.033-6.032s2.701-6.032 6.033-6.032c1.498 0 2.866.549 3.921 1.453l2.814-2.814C17.503 2.988 15.139 2 12.545 2 7.021 2 2.543 6.477 2.543 12s4.478 10 10.002 10c8.396 0 10.249-7.85 9.426-11.748l-9.426-.013z"/>
+            </svg>
+            Test Google OAuth
+        </button>
+        
+        <div id="result" style="margin-top: 20px;"></div>
+    </div>
+    
+    <script>
+        document.getElementById('oauth-button').addEventListener('click', function() {
+            const clientId = '877371912517-bd9605amlfsmhrjfl2eem4t0m0cj2efg.apps.googleusercontent.com';
+            const redirectUri = 'http://localhost:5000/api/auth/google/callback';
+            const scope = 'https://www.googleapis.com/auth/drive.file';
+            
+            // Generate a random state value for security
+            const state = Math.random().toString(36).substring(2);
+            localStorage.setItem('oauth_state', state);
+            
+            // Build the OAuth URL
+            const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?` +
+                `client_id=${encodeURIComponent(clientId)}` +
+                `&redirect_uri=${encodeURIComponent(redirectUri)}` +
+                `&response_type=code` +
+                `&scope=${encodeURIComponent(scope)}` +
+                `&access_type=offline` +
+                `&state=${encodeURIComponent(state)}` +
+                `&prompt=consent`;
+            
+            // Show the URL for testing
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = `
+                <h3>OAuth URL Generated:</h3>
+                <p>Since we can't redirect to a non-existent server, here's the URL that would be used:</p>
+                <pre style="word-break: break-all;">${authUrl}</pre>
+                <p>You can click <a href="${authUrl}" target="_blank">this link</a> to test the OAuth flow, but since your server isn't running, you'll get an error after Google authentication.</p>
+                <p><strong>Important:</strong> To make this work properly, you need to:</p>
+                <ol>
+                    <li>Install Node.js from <a href="https://nodejs.org/" target="_blank">nodejs.org</a></li>
+                    <li>Install dependencies: <code>npm install</code> in both client and server folders</li>
+                    <li>Start the server: <code>node server.js</code> in the server folder</li>
+                    <li>Start the client: <code>npm start</code> in the client folder</li>
+                </ol>
+            `;
+        });
+    </script>
+</body>
+</html>

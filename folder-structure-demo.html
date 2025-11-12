@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Drive Folder Structure Demo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .container {
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1, h2, h3 {
+            color: #333;
+        }
+        .folder {
+            margin-left: 20px;
+            padding: 5px 0;
+        }
+        .folder-icon {
+            color: #4285F4;
+            margin-right: 5px;
+        }
+        .file-icon {
+            color: #34A853;
+            margin-right: 5px;
+        }
+        .folder-name {
+            font-weight: bold;
+        }
+        .file {
+            margin-left: 40px;
+            padding: 3px 0;
+            color: #555;
+        }
+        .tree-view {
+            border-left: 1px solid #ddd;
+            padding-left: 15px;
+        }
+        .code-block {
+            background-color: #f5f5f5;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 15px;
+            font-family: monospace;
+            white-space: pre;
+            overflow-x: auto;
+        }
+        .note {
+            background-color: #e8f4fd;
+            border-left: 4px solid #4285F4;
+            padding: 10px 15px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Google Drive Folder Structure Demo</h1>
+        <p>This page demonstrates how the AutoVoiceNote app organizes recordings in Google Drive.</p>
+        
+        <div class="note">
+            <strong>Note:</strong> This is a static demonstration. To see the actual folder structure, you need to:
+            <ol>
+                <li>Install Node.js</li>
+                <li>Start the server with <code>node server.js</code></li>
+                <li>Connect to Google Drive via <code>http://localhost:3000/auth</code></li>
+                <li>View your folders at <code>http://localhost:3000/folders</code></li>
+            </ol>
+        </div>
+        
+        <h2>Folder Structure</h2>
+        <div class="tree-view">
+            <div class="folder">
+                <span class="folder-icon">📁</span>
+                <span class="folder-name">AutoVoiceNote</span>
+                <div class="folder">
+                    <span class="folder-icon">📁</span>
+                    <span class="folder-name">2025</span>
+                    <div class="folder">
+                        <span class="folder-icon">📁</span>
+                        <span class="folder-name">11</span>
+                        <div class="file">
+                            <span class="file-icon">🎵</span>
+                            recording_20251112_093205.webm
+                        </div>
+                        <div class="file">
+                            <span class="file-icon">🎵</span>
+                            recording_20251112_103045.webm
+                        </div>
+                    </div>
+                    <div class="folder">
+                        <span class="folder-icon">📁</span>
+                        <span class="folder-name">12</span>
+                        <div class="file">
+                            <span class="file-icon">🎵</span>
+                            recording_20251201_143022.webm
+                        </div>
+                    </div>
+                </div>
+                <div class="folder">
+                    <span class="folder-icon">📁</span>
+                    <span class="folder-name">2026</span>
+                    <div class="folder">
+                        <span class="folder-icon">📁</span>
+                        <span class="folder-name">01</span>
+                        <div class="file">
+                            <span class="file-icon">🎵</span>
+                            recording_20260105_112233.webm
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <h2>JSON Response Format</h2>
+        <p>When you visit <code>/folders</code>, you'll get a JSON response like this:</p>
+        <pre class="code-block">{
+  "folders": {
+    "root": {
+      "id": "1abc123def456",
+      "name": "AutoVoiceNote",
+      "webViewLink": "https://drive.google.com/drive/folders/1abc123def456"
+    },
+    "years": [
+      {
+        "id": "2ghi789jkl012",
+        "name": "2025",
+        "months": [
+          {
+            "id": "3mno345pqr678",
+            "name": "11"
+          },
+          {
+            "id": "4stu901vwx234",
+            "name": "12"
+          }
+        ]
+      },
+      {
+        "id": "5yza567bcd890",
+        "name": "2026",
+        "months": [
+          {
+            "id": "6efg123hij456",
+            "name": "01"
+          }
+        ]
+      }
+    ]
+  }
+}</pre>
+        
+        <h2>Upload Response Format</h2>
+        <p>When you upload a file, the response includes the folder structure:</p>
+        <pre class="code-block">{
+  "success": true,
+  "file": {
+    "id": "7klm789nop012",
+    "name": "recording_20251112_093205.webm",
+    "webViewLink": "https://drive.google.com/file/d/7klm789nop012/view",
+    "size": 1234567,
+    "mimeType": "audio/webm",
+    "timestamp": "2025-11-12T09:32:05.000Z"
+  },
+  "folder": {
+    "root": {
+      "id": "1abc123def456",
+      "name": "AutoVoiceNote",
+      "webViewLink": "https://drive.google.com/drive/folders/1abc123def456"
+    },
+    "year": {
+      "id": "2ghi789jkl012",
+      "name": "2025"
+    },
+    "month": {
+      "id": "3mno345pqr678",
+      "name": "11"
+    },
+    "path": "AutoVoiceNote/2025/11"
+  }
+}</pre>
+        
+        <h2>Next Steps</h2>
+        <ol>
+            <li><strong>Install Node.js</strong> - Download from <a href="https://nodejs.org/" target="_blank">nodejs.org</a></li>
+            <li><strong>Install Dependencies</strong> - Run <code>npm install</code> in the server directory</li>
+            <li><strong>Start the Server</strong> - Run <code>node server.js</code></li>
+            <li><strong>Connect to Google Drive</strong> - Visit <code>http://localhost:3000/auth</code></li>
+            <li><strong>Record Audio</strong> - Use the audio-test.html page to record and upload</li>
+            <li><strong>View Your Folders</strong> - Visit <code>http://localhost:3000/folders</code></li>
+        </ol>
+    </div>
+</body>
+</html>

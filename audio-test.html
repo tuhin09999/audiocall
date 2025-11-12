@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audio Recording Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .container {
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        button {
+            background-color: #4285F4;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 0;
+        }
+        button:hover {
+            background-color: #3367D6;
+        }
+        button.recording {
+            background-color: #EA4335;
+        }
+        .status {
+            margin: 20px 0;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        .info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+        #audioPlayer {
+            width: 100%;
+            margin-top: 20px;
+        }
+        #timer {
+            font-size: 24px;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        #debugInfo {
+            background-color: #f8f9fa;
+            border: 1px solid #ddd;
+            padding: 10px;
+            margin-top: 20px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Audio Recording Test</h1>
+        <p>This page tests your browser's audio recording capabilities.</p>
+        
+        <div id="timer">00:00</div>
+        
+        <button id="recordButton">Start Recording</button>
+        <button id="playButton" disabled>Play Recording</button>
+        <button id="downloadButton" disabled>Download Recording</button>
+        
+        <div id="status" class="status info">Ready to record. Click the Start Recording button.</div>
+        
+        <audio id="audioPlayer" controls></audio>
+        
+        <h2>Debug Information</h2>
+        <div id="debugInfo"></div>
+    </div>
+    
+    <script>
+        // DOM elements
+        const recordButton = document.getElementById('recordButton');
+        const playButton = document.getElementById('playButton');
+        const downloadButton = document.getElementById('downloadButton');
+        const statusDiv = document.getElementById('status');
+        const audioPlayer = document.getElementById('audioPlayer');
+        const timerDisplay = document.getElementById('timer');
+        const debugInfo = document.getElementById('debugInfo');
+        
+        // Recording variables
+        let mediaRecorder;
+        let audioChunks = [];
+        let audioBlob;
+        let audioUrl;
+        let startTime;
+        let timerInterval;
+        let isRecording = false;
+        
+        // Debug logging function
+        function log(message) {
+            const timestamp = new Date().toISOString().substr(11, 8);
+            debugInfo.textContent += `[${timestamp}] ${message}\n`;
+            debugInfo.scrollTop = debugInfo.scrollHeight;
+            console.log(message);
+        }
+        
+        // Format time for display (MM:SS)
+        function formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            seconds = Math.floor(seconds % 60);
+            return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+        
+        // Update timer display
+        function updateTimer() {
+            const elapsedTime = (Date.now() - startTime) / 1000;
+            timerDisplay.textContent = formatTime(elapsedTime);
+        }
+        
+        // Start recording
+        async function startRecording() {
+            try {
+                log('Requesting microphone access...');
+                statusDiv.textContent = 'Requesting microphone access...';
+                statusDiv.className = 'status info';
+                
+                // Request microphone access
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    audio: {
+                        echoCancellation: true,
+                        noiseSuppression: true,
+                        autoGainControl: true
+                    } 
+                });
+                
+                log('Microphone access granted');
+                statusDiv.textContent = 'Recording...';
+                statusDiv.className = 'status info';
+                
+                // Create media recorder
+                mediaRecorder = new MediaRecorder(stream);
+                audioChunks = [];
+                
+                // Set up event handlers
+                mediaRecorder.ondataavailable = (e) => {
+                    log(`Data available event: ${e.data.size} bytes`);
+                    if (e.data.size > 0) {
+                        audioChunks.push(e.data);
+                    }
+                };
+                
+                mediaRecorder.onstart = () => {
+                    log('MediaRecorder started');
+                    isRecording = true;
+                    recordButton.textContent = 'Stop Recording';
+                    recordButton.classList.add('recording');
+                    
+                    // Start timer
+                    startTime = Date.now();
+                    timerInterval = setInterval(updateTimer, 1000);
+                };
+                
+                mediaRecorder.onstop = () => {
+                    log('MediaRecorder stopped');
+                    isRecording = false;
+                    recordButton.textContent = 'Start Recording';
+                    recordButton.classList.remove('recording');
+                    
+                    // Stop timer
+                    clearInterval(timerInterval);
+                    
+                    // Stop all tracks
+                    stream.getTracks().forEach(track => track.stop());
+                    
+                    // Process recording
+                    processRecording();
+                };
+                
+                mediaRecorder.onerror = (e) => {
+                    log(`MediaRecorder error: ${e.error}`);
+                    statusDiv.textContent = `Recording error: ${e.error}`;
+                    statusDiv.className = 'status error';
+                };
+                
+                // Start recording with 1 second chunks
+                mediaRecorder.start(1000);
+                
+            } catch (error) {
+                log(`Error starting recording: ${error.message}`);
+                statusDiv.textContent = `Error: ${error.message}`;
+                statusDiv.className = 'status error';
+                
+                if (error.name === 'NotAllowedError') {
+                    statusDiv.textContent = 'Microphone access denied. Please allow microphone access and try again.';
+                } else if (error.name === 'NotFoundError') {
+                    statusDiv.textContent = 'No microphone found. Please connect a microphone and try again.';
+                }
+            }
+        }
+        
+        // Stop recording
+        function stopRecording() {
+            if (mediaRecorder && isRecording) {
+                log('Stopping recording...');
+                mediaRecorder.stop();
+            }
+        }
+        
+        // Process recording
+        function processRecording() {
+            if (audioChunks.length === 0) {
+                log('No audio recorded');
+                statusDiv.textContent = 'No audio recorded.';
+                statusDiv.className = 'status error';
+                return;
+            }
+            
+            log(`Processing ${audioChunks.length} audio chunks`);
+            
+            // Create audio blob
+            audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+            log(`Audio blob created: ${audioBlob.size} bytes`);
+            
+            if (audioBlob.size < 100) {
+                log('Audio blob too small, likely no audio recorded');
+                statusDiv.textContent = 'No audio recorded or recording too short.';
+                statusDiv.className = 'status error';
+                return;
+            }
+            
+            // Create audio URL
+            audioUrl = URL.createObjectURL(audioBlob);
+            
+            // Set audio player source
+            audioPlayer.src = audioUrl;
+            
+            // Enable buttons
+            playButton.disabled = false;
+            downloadButton.disabled = false;
+            
+            statusDiv.textContent = 'Recording complete!';
+            statusDiv.className = 'status success';
+            
+            log('Recording processed successfully');
+        }
+        
+        // Play recording
+        function playRecording() {
+            if (audioPlayer.src) {
+                audioPlayer.play();
+            }
+        }
+        
+        // Download recording
+        function downloadRecording() {
+            if (audioBlob) {
+                const now = new Date();
+                const timestamp = now.toISOString().replace(/[-:]/g, '').split('.')[0].replace('T', '_');
+                const filename = `recording_${timestamp}.webm`;
+                
+                const downloadLink = document.createElement('a');
+                downloadLink.href = audioUrl;
+                downloadLink.download = filename;
+                downloadLink.click();
+                
+                log(`Download initiated: ${filename}`);
+            }
+        }
+        
+        // Event listeners
+        recordButton.addEventListener('click', () => {
+            if (isRecording) {
+                stopRecording();
+            } else {
+                startRecording();
+            }
+        });
+        
+        playButton.addEventListener('click', playRecording);
+        downloadButton.addEventListener('click', downloadRecording);
+        
+        // Log browser audio capabilities
+        log(`User Agent: ${navigator.userAgent}`);
+        log(`Audio Context supported: ${typeof AudioContext !== 'undefined'}`);
+        log(`MediaRecorder supported: ${typeof MediaRecorder !== 'undefined'}`);
+        
+        if (typeof MediaRecorder !== 'undefined') {
+            log(`Supported MIME types:`);
+            ['audio/webm', 'audio/webm;codecs=opus', 'audio/ogg', 'audio/mp3', 'audio/wav'].forEach(mimeType => {
+                log(`  ${mimeType}: ${MediaRecorder.isTypeSupported(mimeType)}`);
+            });
+        }
+    </script>
+</body>
+</html>

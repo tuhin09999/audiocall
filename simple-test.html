@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoVoiceNote - Simple Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .container {
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        button {
+            background-color: #4285F4;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+        }
+        button:hover {
+            background-color: #3367D6;
+        }
+        .google-icon {
+            margin-right: 10px;
+        }
+        pre {
+            background-color: #f1f1f1;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AutoVoiceNote - Simple Test</h1>
+        <p>This is a simplified version to test the Google OAuth flow directly.</p>
+        
+        <h2>Direct OAuth Link</h2>
+        <p>Click the button below to test the Google OAuth flow:</p>
+        
+        <a href="https://accounts.google.com/o/oauth2/v2/auth?client_id=877371912517-bd9605amlfsmhrjfl2eem4t0m0cj2efg.apps.googleusercontent.com&redirect_uri=http://localhost:5000/api/auth/google/callback&response_type=code&scope=https://www.googleapis.com/auth/drive.file&access_type=offline&prompt=consent">
+            <button>
+                <svg class="google-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12.545 10.239v3.821h5.445c-.712 2.315-2.647 3.972-5.445 3.972-3.332 0-6.033-2.701-6.033-6.032s2.701-6.032 6.033-6.032c1.498 0 2.866.549 3.921 1.453l2.814-2.814C17.503 2.988 15.139 2 12.545 2 7.021 2 2.543 6.477 2.543 12s4.478 10 10.002 10c8.396 0 10.249-7.85 9.426-11.748l-9.426-.013z"/>
+                </svg>
+                Connect Google Drive (Direct)
+            </button>
+        </a>
+        
+        <h2>Important Notes</h2>
+        <ul>
+            <li>This direct link will attempt to authenticate with Google</li>
+            <li>However, since the server isn't running, the callback will fail</li>
+            <li>You need to install Node.js to run the server</li>
+            <li>After installing Node.js, run: <code>node server.js</code> in the server directory</li>
+        </ul>
+        
+        <h2>Troubleshooting</h2>
+        <p>If you see "Error connecting to Google Drive", it's because:</p>
+        <ol>
+            <li>Node.js is not installed</li>
+            <li>The server is not running</li>
+            <li>The server is running but on a different port than expected</li>
+        </ol>
+        
+        <h3>Installation Steps:</h3>
+        <ol>
+            <li>Download and install Node.js from <a href="https://nodejs.org/" target="_blank">nodejs.org</a></li>
+            <li>Open a command prompt and navigate to the server directory</li>
+            <li>Run <code>npm install</code> to install dependencies</li>
+            <li>Run <code>node server.js</code> to start the server</li>
+        </ol>
+    </div>
+</body>
+</html>
